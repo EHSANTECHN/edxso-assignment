@@ -48,11 +48,20 @@
       }
     } catch(error) {message(error.message,true);}
   }
+  function requestKey() {
+    if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    bytes[6] = (bytes[6] & 15) | 64;
+    bytes[8] = (bytes[8] & 63) | 128;
+    const hex = Array.from(bytes, value => value.toString(16).padStart(2, "0")).join("");
+    return hex.slice(0,8)+"-"+hex.slice(8,12)+"-"+hex.slice(12,16)+"-"+hex.slice(16,20)+"-"+hex.slice(20);
+  }
   async function submit(repeat) {
     if(busy)return;
     busy=true;$("generate").disabled=true;$("retry").disabled=true;
     try {
-      if(!repeat)lastRequest={key:crypto.randomUUID(),body:{simulate_failure:$("simulate-failure").checked}};
+      if(!repeat)lastRequest={key:requestKey(),body:{simulate_failure:$("simulate-failure").checked}};
       if(!lastRequest)throw new Error("Submit a job first.");
       const job=await api("/api/generate","POST",lastRequest.body,lastRequest.key);
       message(job.replayed?"Original job returned. No additional reservation was created.":"Job accepted. One credit reserved while generation runs.");

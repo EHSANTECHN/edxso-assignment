@@ -22,6 +22,7 @@ def main():
         while True:
             start = time.monotonic()
             context = None
+            phase = "connect"
             try:
                 if connection.exists("edxso:probe:paused"):
                     state["maintenance"] = 1
@@ -37,12 +38,15 @@ def main():
                 state["config"] = int(page.evaluate("window.DEMO_API_BASE === ''"))
                 page.get_by_label("Username", exact=True).fill(username)
                 page.get_by_label("Password", exact=True).fill(password)
+                phase = "registration"
                 page.get_by_role("button", name="Create account", exact=True).click()
                 expect(page.locator("#workspace")).to_be_visible(timeout=15000)
                 expect(page.locator("#account-name")).to_have_text(username)
                 expect(page.locator("#balance")).to_have_text("10")
+                phase = "generation"
                 page.locator("#generate").click()
                 expect(page.locator("#job-status")).to_have_text("Finished", timeout=95000)
+                phase = "settlement"
                 expect(page.locator("#balance")).to_have_text("9", timeout=10000)
                 expect(page.locator("#reserved")).to_have_text("0")
                 state["success"] = 1
@@ -50,7 +54,8 @@ def main():
             except Exception as error:
                 state["success"] = 0
                 state["error_type"] = type(error).__name__
-                print(json.dumps({"event": "browser_probe_failed", "error_type": type(error).__name__}), flush=True)
+                state["failed_phase"] = phase
+                print(json.dumps({"event": "browser_probe_failed", "error_type": type(error).__name__, "phase": phase}), flush=True)
             finally:
                 if context is not None:
                     context.close()

@@ -2,6 +2,7 @@
 import csv
 import json
 import os
+import platform
 from pathlib import Path
 import subprocess
 import sys
@@ -72,6 +73,7 @@ def main():
     WORK.mkdir(exist_ok=True)
     REPORT.parent.mkdir(exist_ok=True)
     report = {"timestamp_utc": datetime.now(timezone.utc).isoformat(), "scope": "Isolated GitHub Actions Linux runner, fictional accounts, HTTP gateway", "method": "One 45-second observation with 50 concurrent users per configuration; one job per user. Login/registration occur before measurement. Unfinished jobs are censored, then their fixture reservations are released by accelerated reconciliation. No production data or user database is touched.", "trials": [], "overall": "FAIL"}
+    report["environment"] = {"platform": platform.platform(), "python": sys.version.split()[0], "logical_cpus": os.cpu_count(), "physical_memory_bytes": os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES"), "runner_os": os.environ.get("RUNNER_OS"), "runner_arch": os.environ.get("RUNNER_ARCH"), "runner_image": os.environ.get("ImageOS"), "runner_image_version": os.environ.get("ImageVersion"), "docker_version": subprocess.check_output([os.environ.get("DOCKER_EXE","docker"),"version","--format","{{.Server.Version}}"],text=True).strip()}
     dc("exec", "-T", "redis", "redis-cli", "SET", "edxso:probe:paused", "1", "EX", "900")
     try:
         deadline = time.monotonic() + 100

@@ -18,9 +18,9 @@ def metric(name):
     result = prom(name)
     return float(result[0]["value"][1]) if result else None
 
-def notification(status):
+def notification(status, since):
     raw = dc("exec", "-T", "redis", "redis-cli", "--raw", "LRANGE", "edxso:alert_notifications", "0", "40")
-    return any(json.loads(line).get("alert") == "FrontendJourneyFailed" and json.loads(line).get("status") == status for line in raw.splitlines() if line.startswith("{"))
+    return any(item.get("alert") == "FrontendJourneyFailed" and item.get("status") == status and datetime.fromisoformat(item["time"]).timestamp() >= since for item in (json.loads(line) for line in raw.splitlines() if line.startswith("{")))
 
 def restore():
     dc("up", "-d", "--no-deps", "--no-build", "--wait", "--wait-timeout", "90", "api")
@@ -51,13 +51,14 @@ def main():
         state = json.loads(raw)
         assert state["updated"] >= fault_epoch and state["success"] == 0 and state["config"] == 0
         report["failure_observed_by"] = "Real browser UI attempt with the served localhost API base"
-        wait_for(lambda: notification("firing"), 30, "Local firing webhook delivery missing")
+        wait_for(lambda: notification("firing", fault_epoch), 30, "Local firing webhook delivery missing")
         report["local_firing_notification"] = True
         recovery_started = time.monotonic()
+        recovery_epoch = time.time()
         restore()
         wait_for(lambda: metric("edxso_frontend_journey_success") == 1 and metric("edxso_frontend_config_valid") == 1, 200, "Browser journey did not recover")
         wait_for(lambda: not firing(), 30, "Frontend alert did not resolve")
-        wait_for(lambda: notification("resolved"), 40, "Local resolved webhook delivery missing")
+        wait_for(lambda: notification("resolved", recovery_epoch), 40, "Local resolved webhook delivery missing")
         report["restoration_to_recovered_seconds"] = round(time.monotonic()-recovery_started, 2)
         report["local_resolved_notification"] = True
         report["overall"] = "PASS"

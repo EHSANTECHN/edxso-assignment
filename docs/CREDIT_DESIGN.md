@@ -12,8 +12,8 @@ The core flow uses PostgreSQL as the source of truth, including a durable pendin
 - The thirty-minute queue deadline is a demo policy, not a promise that all workloads finish in that time.
 - A real paid provider also needs provider-side idempotency and provider outcome reconciliation. This demo performs only a thirty-second sleep.
 
-The current database role is a restricted PostgreSQL login, but is shared by API and worker. Application ownership filtering is implemented; database RLS and separate service credentials are not yet implemented. Do not describe this as verified RLS isolation.
+API and worker use separate restricted credentials. The API uses transaction-local authenticated user context and row policies for wallets/jobs/events; missing context denies rows. Trusted worker/reconciliation has limited-table BYPASSRLS access. Narrow authentication functions use a separate non-login definer role. These controls do not protect against a fully compromised trusted API or worker.
 
 ## Reproducible schema application
 
-`infra/db/apply-migrations.sh` applies the numbered SQL files with ON_ERROR_STOP. Existing migrations use CREATE IF NOT EXISTS and repeatable GRANT statements. No database deletion or password regeneration is required. A Compose one-shot migration service will run this before application services start.
+`infra/db/apply-migrations.sh` applies the numbered SQL files with ON_ERROR_STOP. Existing migrations use CREATE IF NOT EXISTS and repeatable GRANT statements. No database deletion or password regeneration is required. The Compose one-shot migration service runs this before application services start. It ensures both service roles exist, including after an interrupted initial database setup. A successful migration exits with code zero.

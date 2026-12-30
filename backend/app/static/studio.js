@@ -3,7 +3,17 @@
   const $ = id => document.getElementById(id);
   const base = window.DEMO_API_BASE || "";
   let token = null, timer = null, lastRequest = null, busy = false;
-  $("dashboard-link").href = location.protocol + "//" + location.hostname + ":3000/d/edxso-overview";
+  const dashboard = new URL(location.href);
+  if (dashboard.hostname.endsWith(".app.github.dev")) {
+    dashboard.hostname = dashboard.hostname.replace(/-\d+\.app\.github\.dev$/, "-3000.app.github.dev");
+    dashboard.port = "";
+  } else {
+    dashboard.port = "3000";
+  }
+  dashboard.pathname = "/d/edxso-overview";
+  dashboard.search = "";
+  dashboard.hash = "";
+  $("dashboard-link").href = dashboard.href;
   function message(text, error=false) { $("message").textContent=text; $("message").className=error?"error":""; }
   async function api(path, method="GET", body=null, key=null) {
     const requestToken=token;

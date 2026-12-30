@@ -1,0 +1,30 @@
+{
+  "scope": "Real headless Chrome against isolated cloud demo; forwarded-host URL case uses routed local fixtures",
+  "checks": [
+    {
+      "test": "Browser registration and authenticated wallet",
+      "result": "PASS"
+    },
+    {
+      "test": "Real browser generation finishes and charges one credit",
+      "result": "PASS"
+    },
+    {
+      "test": "Failed browser generation and replay preserve balance and job ID",
+      "result": "PASS"
+    },
+    {
+      "test": "Page refresh clears in-memory session; new login preserves wallet",
+      "result": "PASS"
+    },
+    {
+      "test": "Local monitoring link points at Grafana",
+      "result": "PASS"
+    },
+    {
+      "test": "Actual frontend constructs correct private Codespaces Grafana hostname",
+      "result": "PASS"
+    }
+  ],
+  "overall": "PASS"
+}

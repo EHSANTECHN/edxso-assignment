@@ -1,0 +1,43 @@
+{
+  "scanner": "trivy 0.77.0",
+  "image": "edxso-api:checkpoint1",
+  "policy": "Fail on fixable HIGH/CRITICAL; this report is filtered to that gate and is not a complete all-severity inventory",
+  "findings": [
+    {
+      "VulnerabilityID": "CVE-2026-114613",
+      "PkgName": "msgpack",
+      "InstalledVersion": "1.1.2",
+      "FixedVersion": "1.2.3",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "GHSA-6v7p-g79w-8964",
+      "PkgName": "msgpack",
+      "InstalledVersion": "1.1.2",
+      "FixedVersion": "1.2.1",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2025-47273",
+      "PkgName": "setuptools",
+      "InstalledVersion": "70.3.0",
+      "FixedVersion": "78.1.1",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-97687",
+      "PkgName": "urllib3",
+      "InstalledVersion": "2.7.0",
+      "FixedVersion": "2.8.0",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-97689",
+      "PkgName": "urllib3",
+      "InstalledVersion": "2.7.0",
+      "FixedVersion": "2.8.0",
+      "Severity": "HIGH"
+    }
+  ],
+  "image_metadata": "sha256:e2b32197eae96684e6bd57e743b61633ab51c22f80a6f65f5d77491f0b0f1082"
+}

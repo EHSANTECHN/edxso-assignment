@@ -1,3 +1,7 @@
+# Cloud-first operation note
+
+For this zero-budget handoff, run commands inside the GitHub Codespaces cloud terminal, not the laptop. After pulling the private repository use bash scripts/Start-Cloud.sh browser (full Chromium monitoring) or basic (smaller HTTP probe). It preserves secret values, selects the matching Compose files and waits for readiness. Keep forwarded ports private and stop unused Codespaces. The existing live session could not be remotely operated with the available API access; CI tests use separate ephemeral stacks.
+
 # Local operations runbook
 
 This is an owned fictional demo. Generation is a 30-second simulation; no paid provider, real video or customer data is connected.
@@ -60,7 +64,7 @@ For an application-image rollback, select a recorded image compatible with the c
 
 Alerts are evaluated by Prometheus and routed by Alertmanager to an internal exporter webhook. This is local audit delivery, not external paging. The exporter stores the last 100 notification summaries in Redis. Worker discovery uses a 450-second heartbeat age, so worker-loss detection can exceed five minutes. The separate frontend-configuration probe is the fast path for the supplied localhost-URL incident.
 
-The current continuous probe checks the served frontend configuration and makes authenticated HTTP requests through the gateway. It is not a browser that executes the JavaScript UI. A measured real-browser journey remains required before claiming that assignment item complete.
+The default small-stack probe checks configuration and makes authenticated HTTP requests. The optional compose.browser.yaml overlay uses real Chromium instead; its isolated incident drill measured 66.9 seconds to firing and 104.73 seconds to successful recovery/resolved delivery. Enable that overlay for continuous UI coverage; see BROWSER_MONITOR.md.
 
 ## Fault drills and recovery
 

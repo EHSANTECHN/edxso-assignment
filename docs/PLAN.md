@@ -1,55 +1,27 @@
-# Assignment implementation plan
+# Assignment coverage and handoff checklist
 
-All users, content, credits and incidents in this demo are fictional. No testing against EDXSO or third-party production services.
+The project is a fictional owned demo. Runtime verification was moved to GitHub cloud runners so the candidate's laptop does not perform builds or store downloaded test tools.
 
-## Checkpoint 1 - foundation (current)
+| Area from the brief | Implemented evidence | Remaining boundary |
+| --- | --- | --- |
+| DevOps / background jobs | Fresh-checkout Compose builds, separate worker/dispatcher, migrations, resource limits, Redis/worker fault recovery, measured Locust comparison | Codespaces is a finite-quota development environment, not permanent production hosting |
+| Application/API security | Password/session checks, strict inputs, owner-scoped job/artifact access, admin route authorization, headers and redacted logs | Real identity recovery/MFA and production privileged-access review are not provided |
+| Database security | Separate API/worker roles, transaction-local RLS, restricted grants, atomic reservations/settlement and audit constraints | Trusted processes and migration administrator remain privileged trust boundaries |
+| Bot/scraping protection | Nginx rate/method/body/path controls and measured 60-request before/after enforcement test | Basic gateway, not a managed WAF/CAPTCHA or distributed-account abuse defense |
+| Monitoring / incident response | Grafana/Prometheus queries, seven rules, local delivery, optional continuous real Chromium journey; 66.9 s incident detection and 104.73 s recovery | Browser overlay must be enabled for continuous UI coverage; no external paging provider |
+| CI/CD security | PR/manual checks, dependency/secret/app-image gates, remediation and retests with saved evidence | No production auto-deploy, enforced branch protection or claim of complete third-party image coverage |
+| Visuals / documentation | Architecture/risk Mermaid sources, measured performance report, operations/credit/security runbooks, AI disclosure, four-page postmortem source | Final generated artifact rendering/visual review status is recorded in STATUS.md |
 
-- FastAPI + PostgreSQL + Redis with Docker Compose.
-- Separate database account and ignored local secrets.
-- Liveness/readiness and JSON request IDs.
-- Run positive and dependency-failure smoke checks; record actual results under evidence/.
+## Completed candidate-assisted demonstrations
 
-## Checkpoint 2 - one complete generation journey
+The candidate manually verified cloud signup/login, successful charging (10 to 9), failed-job release (balance stays 9, reserved 0) and repeat-request idempotency (same ID, no extra charge). Automated cloud tests independently covered these behaviors and additional failure/security cases.
 
-- Add a separate RQ worker using the same application image.
-- Add synthetic users and login; store password hashes, never plain passwords.
-- POST /api/generate: validate input, authenticate, reserve credit and record an idempotency key; return HTTP 202 plus job ID.
-- Dispatch transactionally recorded work to Redis; reconcile database/queue mismatches after a crash.
-- Worker sleeps 30 seconds by default. Job state and credit settlement must be transactional and idempotent.
-- GET /api/jobs/{id}: ownership checks; predictable queued/running/succeeded/failed states.
-- Release reservations after terminal failure; reconcile stale jobs. Test duplicate requests, retries, enqueue failure and worker crash.
+## Final handoff checks
 
-## Checkpoint 3 - application, database and edge security
+- Read evidence/README.md and actual run.json files; distinguish passed, failed and filtered scan scope.
+- Review generated output/ artifacts and the source postmortem.
+- The owner can apply main in the existing Codespace using the guarded cloud helper. The available API could not remotely operate that existing session (HTTP 403).
+- Keep ports private and payment details absent for the zero-budget exercise. Stop unused Codespaces; included storage/compute quota is finite.
+- Candidate independent review, explanation, any public publication and formal submission remain owner actions. No real-user refund or external notification was performed.
 
-- Test user A versus user B isolation and unprivileged versus administrative actions.
-- Restrict table privileges; use and test PostgreSQL RLS with a safe per-transaction user context where appropriate.
-- Add a reverse proxy with explicit API rate limits and request restrictions; distinguish those controls from a managed WAF/bot challenge system.
-- Inspect frontend bundles and the network surface for unnecessary secrets/configuration/implementation leakage.
-- Run a controlled scraping test on fictional local content only.
-- Track findings, owners, severity, evidence and retest results; capture before/after evidence for at least two fixes.
-
-## Checkpoint 4 - monitoring and incident detection
-
-- Dashboard: request rate, error rate, latency, queue length, job failure rate and worker heartbeat.
-- At least three operational alerts and two security alerts with actions.
-- A browser-level synthetic Generate test that detects the fictional frontend localhost-URL incident within five minutes. API-only monitoring cannot reliably detect calls sent to the wrong host.
-- Capture an actual firing alert and live dashboard screenshot.
-
-## Checkpoint 5 - measured testing and CI
-
-- Locust: 50 concurrent users; distinguish job-acceptance latency from completion latency.
-- Keep exact environment, scripts and measured before/after results; no invented benchmark numbers.
-- Dependency, secret and container scans; document release-blocking versus warning policy.
-
-## Checkpoint 6 - explain and package
-
-- System architecture and security trust-boundary diagrams.
-- Attack-surface/risk visual, findings register and two verified remediations.
-- 2-4 page blameless postmortem using the supplied IST timeline and 312 fictional failures; refund/reconciliation plan, corrective owners/priorities.
-- Setup, deployment, rollback and incident response runbooks; known limitations.
-- AI tool disclosure with tasks and independently verified outcomes.
-- Fresh-clone setup check and final public-repository secret review before submission.
-
-## Scoring reminder from the brief
-
-DevOps 20%, application/API security 20%, database security 15%, bot/scraping protection 15%, monitoring/incident response 10%, CI/CD security 10%, visuals/documentation 10%.
+Scoring reminder from the supplied brief: DevOps 20%, application/API security 20%, database security 15%, bot/scraping protection 15%, monitoring/incident response 10%, CI/CD security 10%, visuals/documentation 10%. This coverage table is not a promised grade or a production certification.

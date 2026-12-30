@@ -1,0 +1,6 @@
+{
+  "scanner": "pip-audit 2.10.1",
+  "packages": 27,
+  "findings": [],
+  "scope": "Pinned Python dependency lock; scan execution status remains visible in workflow"
+}

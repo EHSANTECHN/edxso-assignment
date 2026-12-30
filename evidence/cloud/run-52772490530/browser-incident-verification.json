@@ -1,0 +1,10 @@
+{
+  "timestamp_utc": "2026-12-30T14:45:11.164097+00:00",
+  "scope": "Isolated cloud CI stack with continuous real Chromium UI probe",
+  "overall": "PASS",
+  "deployment_to_firing_seconds": 66.9,
+  "failure_observed_by": "Real browser UI attempt with the served localhost API base",
+  "local_firing_notification": true,
+  "restoration_to_recovered_seconds": 104.73,
+  "local_resolved_notification": true
+}

@@ -1,6 +1,6 @@
 # Fictional frontend generation incident: blameless postmortem
 
-Status: incident analysis draft based on the supplied assignment facts. Remediation implementation and verification are distinguished below. This document does not claim a production incident occurred in this local demo.
+Status: candidate-review draft based on supplied scenario facts. Remediation evidence is from isolated cloud tests, not a claim that this production incident occurred in the demo.
 
 ## Impact and summary
 
@@ -30,9 +30,11 @@ The credit behavior exposed inadequate separation between request acceptance, wo
 
 ## Immediate mitigation and verification
 
-Restore a known-good compatible frontend/configuration. Verify the served API base is relative/same-origin, then perform login, generation submission, progress polling and result retrieval from an external user's browser perspective. Verify the wallet before submission, while reserved and after settlement. Observe a successful synthetic journey and the alert returning to normal.
+Restore a known-good compatible frontend/configuration. Verify the served API base is relative/same-origin, then perform login, generation submission, progress polling and result retrieval from the browser. Verify the wallet before submission, while reserved and after settlement.
 
-The local demo includes a deliberately incorrect Compose override and manual evidence of a firing frontend-journey alert and recovery. It also has a config-aware authenticated HTTP synthetic. A timed real-browser detection result within five minutes has not yet been established and is not claimed here.
+The optional continuous Chromium profile now executes the real UI through the owned gateway and feeds browser results into Prometheus. An isolated cloud drill established a healthy baseline, deployed the deliberately wrong localhost API base and observed FrontendJourneyFailed firing in 66.9 seconds from deployment start. After restoring the configuration, a new successful browser journey and resolved alert/webhook were verified in 104.73 seconds. Local firing and resolved deliveries were timestamp-checked. This satisfies the drill's five-minute detection assertion; it is not a promise for every production failure.
+
+Evidence: evidence/cloud/run-52772490530/browser-incident-verification.json and run.json identify the actual tested source. The smaller default mode still uses an HTTP/configuration probe; activate compose.browser.yaml for continuous real-browser coverage.
 
 ## Credit reconciliation and refund plan
 
@@ -50,15 +52,14 @@ Compare dry-run totals, committed refund totals and unchanged original ledger re
 
 | Priority | Owner role | Action | Acceptance and status |
 | --- | --- | --- | --- |
-| P0, before next release | Frontend owner | Same-origin relative API calls; reject localhost/absolute development bases in release validation | Relative base implemented; full release gate/browser validation pending |
-| P0, before next release | Backend owner | Reserve on acceptance; settle once after success; release on failure; durable idempotency and worker leases | Implemented; core fault-test evidence saved; full suite rerun against final schema remains required |
-| P0, next business day | Incident/finance owner | Audited idempotent refund workflow for confirmed erroneous debits | Design above; implementation and dry-run pending |
-| P1, within two days | SRE owner | Browser journey, alert delivery and measured incident detection within five minutes | Local HTTP/config probe and manual alert/recovery evidence exist; browser/timing gap remains |
-| P1, within two days | Release owner | Reviewed immutable image promotion, compatible rollback and CI scan gates | Runbook prepared; CI scans and release rehearsal pending |
-| P1, within one week | Security owner | Ownership, RLS, least privilege, scraping controls and retests | Controls implemented; evidence status recorded separately, broader runtime suite pending |
-| P2, within one week | SRE owner | Load test, capacity limits and dashboard tuning | Measured 50-user comparison pending |
+| P0, before release | Frontend owner | Relative API base and built/served browser verification | Implemented; real Chrome journey and routed Codespaces Monitoring-link tests pass |
+| P0, before release | Backend owner | Durable reservations, once-only settlement, leases and idempotency | Implemented; nine core checks pass including Redis and killed-worker recovery |
+| P0, next business day | Incident/finance owner | Idempotent audited refunds for confirmed historical erroneous debits | Design below/above; real finance execution is outside this fictional demo |
+| P1, within two days | SRE owner | Continuous browser journey, alert delivery and detection under five minutes | Optional browser profile tested: 66.9 s to firing; 104.73 s recovery with local delivery |
+| P1, before release | Release/security owner | Fresh-checkout CI, dependency/secret/image gates and compatible rollback | Cloud jobs pass; five fixable HIGH runtime-tooling findings remediated; filtered app-image gate is clean |
+| P2, within one week | SRE owner | Measured load and capacity/latency review | 50-user short comparison recorded; more workers complete more jobs but API p95 worsens in this run |
 
-Owner roles and deadlines are proposed responsibilities for the fictional team. No assignment to a real colleague or external notification has been made.
+Owner roles/deadlines are proposed responsibilities for the fictional team. No real colleague was assigned or contacted. Unfixed/lower-severity image issues, third-party browser/service image coverage, production backup/restore and enforced branch protection remain explicit production follow-ups.
 
 ## Learning and follow-up
 

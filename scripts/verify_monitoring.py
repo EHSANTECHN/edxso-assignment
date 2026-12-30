@@ -52,7 +52,7 @@ def main():
         time.sleep(5)
     else:
         raise AssertionError("Authenticated synthetic generation did not pass before deadline")
-    passed("Config-aware authenticated HTTP generation synthetic")
+    passed("Authenticated generation synthetic from the configured monitoring mode")
     for metric in ("edxso_workers_up", "edxso_dispatcher_up", "edxso_database_up", "edxso_redis_up"):
         result = prom(metric)
         assert result and float(result[0]["value"][1]) >= 1, metric + " unavailable"

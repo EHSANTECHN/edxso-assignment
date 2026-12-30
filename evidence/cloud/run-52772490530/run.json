@@ -1,0 +1,52 @@
+{
+  "run": "https://github.com/EHSANTECHN/edxso-assignment/actions/runs/52772490530",
+  "tested_commit": "670a2897f103c99587133c6f0f68e08c3d72e121",
+  "overall_workflow": "success",
+  "scope": "Isolated GitHub Actions test stack, not the existing Codespace session",
+  "steps": [
+    {
+      "name": "Set up job",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+      "conclusion": "success"
+    },
+    {
+      "name": "Cloud-only setup",
+      "conclusion": "success"
+    },
+    {
+      "name": "Build real browser probe and start isolated stack",
+      "conclusion": "success"
+    },
+    {
+      "name": "Verify browser-derived monitoring",
+      "conclusion": "success"
+    },
+    {
+      "name": "Measure localhost-URL incident and recovery",
+      "conclusion": "success"
+    },
+    {
+      "name": "Compact cloud reports",
+      "conclusion": "success"
+    },
+    {
+      "name": "Diagnostics on failure",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Stop isolated test stack",
+      "conclusion": "success"
+    },
+    {
+      "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+      "conclusion": "success"
+    },
+    {
+      "name": "Complete job",
+      "conclusion": "success"
+    }
+  ]
+}

@@ -1,39 +1,26 @@
-# Current project checkpoint
+# Project checkpoint
 
-## Completed and evidenced
+## Implemented and verified in isolated cloud runs
 
-- Local API, PostgreSQL, Redis, worker, dispatcher, gateway and monitoring configuration.
-- Login, random expiring sessions, owner-scoped jobs and wallet reservations.
-- Measured core checks for duplicate submissions, one-time charging, failure release, Redis recovery and controlled worker-crash recovery: evidence/core-verification.json.
-- API ownership checks: owner 200, other user 404, anonymous 401, other wallet unchanged: evidence/job-ownership-verification.json.
-- Worker metadata recovery after key/registry loss, TTL floor and pipeline behavior: evidence/worker-registration-recovery.json.
-- Manual dashboard, frontend-configuration alert/recovery and wallet RLS checks were completed with the candidate.
-- Separate API/worker database roles and PostgreSQL row-level security are configured. The API identity is selected server-side from its validated session.
+- Authenticated UI/API, PostgreSQL users/wallets/jobs and Redis/RQ delivery.
+- API/worker credential separation, scoped RLS and narrow authentication functions.
+- Nine core accounting/idempotency/recovery checks; six session/privilege checks; seven application security/alert checks.
+- Owner/other-user/anonymous access assertions and worker-registration recovery.
+- Real Chrome signup/login, successful/failed generation, safe replay, refresh/login persistence and Codespaces URL regression.
+- Thirteen dashboard queries checked through Grafana and Prometheus.
+- Fifty concurrent Locust users observed for each one-versus-three-worker trial; zero HTTP failures; measured latency/backlog limits documented.
+- Dependency and secret scans pass. Five fixable HIGH runtime-tooling findings were remediated; the configured app-image gate passes.
+- Optional continuous real-browser monitoring and timed incident: 66.9 seconds to firing, 104.73 seconds to restored success/resolved notification.
+- Cloud-only setup/helper, CI workflows, findings, diagrams, runbooks, AI disclosure and factual postmortem source.
 
-## Current runtime blocker
+Use evidence/README.md and the actual run.json files for tested source revisions. Final PDF/diagram rendering and visual inspection are the remaining packaging check at this checkpoint.
 
-Docker Desktop stopped during a later restart. Its automated startup failed while saving Docker settings; the backend log reports a cross-drive rename error. Launch attempts through the executable and the Windows shell did not restore the engine.
+## Existing interactive Codespace
 
-Open Docker Desktop from the Windows Start menu and wait for its engine. Do not reset Docker or remove its volumes. Existing accounts, credits, jobs and evidence were preserved.
+The candidate's manual cloud success/failure/replay checks passed. GitHub's Codespaces management API returned HTTP 403 to the available connection. Repository changes therefore did not automatically update its running containers, and current browser forwarding was not remotely verified. The guarded Start-Cloud.sh handoff is documented for the authorized owner; no hidden remote-control workaround was used.
 
-Then resume the project with:
+## Boundaries
 
-~~~powershell
-cd D:\edxso-assignment
-docker compose up -d --no-build --wait --wait-timeout 180
-~~~
+This is a private fictional assignment demo, not a production-ready or always-on free hosting service. No paid Render resources, payment method or paid runner was provisioned. Included GitHub quota remains finite. No laptop builds, package installs or report downloads were used during cloud verification.
 
-The migration container is expected to exit successfully after schema application.
-
-The ownership test itself already passed. The broader application-security suite is pending rerun after Docker recovery; its earlier connection-refused result was an infrastructure interruption, not evidence that its security assertions passed.
-
-## Next authorized work
-
-1. Rerun scripts/verify_application_security.py after readiness succeeds.
-2. Capture measured rate-limit before/after and security-alert evidence.
-3. Run and report an actual 50-user Locust comparison.
-4. Add and execute dependency, secret and container scanning plus CI release gates.
-5. Finish postmortem, operational runbooks, findings register and architecture visuals.
-6. Review publication readiness and AI disclosure with the candidate.
-
-This checkpoint is not 90% completion of the full assignment. No public repository or external deployment has been published.
+Public repository publication, formal submission, candidate independent review and any production deployment remain outside the actions performed. Real-provider idempotency, a production compensation ledger, external paging, backup/restore rehearsal, enforced branch protection and broader third-party image coverage remain explicit production follow-ups.

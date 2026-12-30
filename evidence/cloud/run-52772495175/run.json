@@ -1,0 +1,64 @@
+{
+  "run": "https://github.com/EHSANTECHN/edxso-assignment/actions/runs/52772495175",
+  "tested_commit": "670a2897f103c99587133c6f0f68e08c3d72e121",
+  "overall_workflow": "success",
+  "scope": "Isolated GitHub Actions test stack, not the existing Codespace session",
+  "steps": [
+    {
+      "name": "Set up job",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+      "conclusion": "success"
+    },
+    {
+      "name": "Prepare ephemeral cloud environment",
+      "conclusion": "success"
+    },
+    {
+      "name": "Fresh build and service readiness",
+      "conclusion": "success"
+    },
+    {
+      "name": "Real browser journey and Codespaces URL regression",
+      "conclusion": "success"
+    },
+    {
+      "name": "Measured 50-user load comparison",
+      "conclusion": "success"
+    },
+    {
+      "name": "Dependency audit",
+      "conclusion": "success"
+    },
+    {
+      "name": "Redacted secret scan of repository history",
+      "conclusion": "success"
+    },
+    {
+      "name": "Block fixable high and critical image vulnerabilities",
+      "conclusion": "success"
+    },
+    {
+      "name": "Compact cloud evidence",
+      "conclusion": "success"
+    },
+    {
+      "name": "Diagnostics on failure",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Stop isolated test stack",
+      "conclusion": "success"
+    },
+    {
+      "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+      "conclusion": "success"
+    },
+    {
+      "name": "Complete job",
+      "conclusion": "success"
+    }
+  ]
+}

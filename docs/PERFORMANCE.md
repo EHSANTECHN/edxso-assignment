@@ -1,23 +1,37 @@
 # Measured 50-user comparison
 
-Evidence: evidence/cloud/run-52769920461/load-comparison.json and its run.json identify the executed source and cloud run.
+Evidence: evidence/cloud/run-52772495175/load-comparison.json and run.json identify the source revision and actual run. This is the default small-stack monitoring mode; the larger optional browser-probe profile was tested separately.
 
-This is one bounded 45-second observation per configuration, not a sustained benchmark. Fifty authenticated fictional users each submit one 30-second job through Nginx and poll its status. Login/registration happen before measurement. All configured users must be observed concurrently and all submissions must be accepted for the check to pass.
+Environment recorded by the actual load process:
+
+~~~json
+{
+  "platform": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.43",
+  "python": "3.14.4",
+  "logical_cpus": 2,
+  "physical_memory_bytes": 8316989440,
+  "runner_os": "Linux",
+  "runner_arch": "X64",
+  "runner_image": "ubuntu26",
+  "runner_image_version": "20261214.36.1",
+  "docker_version": "29.4.2"
+}
+~~~
+
+One 45-second observation per configuration, 50 concurrent authenticated fictional users, one 30-second job per user, requests through Nginx. Registration/login happen before measurement; polling is once per second. API limits are 0.75 CPU/256 MB and each worker is capped at 256 MB as defined in Compose.
 
 | Measurement | One worker | Three workers |
 | --- | ---: | ---: |
 | Users observed | 50 | 50 |
 | Finished by 45 seconds | 1 | 3 |
-| Queued at window end | 48 | 44 |
-| Running at window end | 1 | 3 |
-| Submission p95 (ms) | 730.0 | 1000.0 |
-| Polling p95 (ms) | 270.0 | 590.0 |
+| Queued at deadline | 48 | 44 |
+| Running at deadline | 1 | 3 |
+| Submission p95 (ms) | 1400.0 | 1700.0 |
+| Polling p95 (ms) | 1200.0 | 2500.0 |
 | HTTP failures | 0 | 0 |
 
-Scaling from one to three workers increased observed completions within this short window. It did not shorten the simulated 30-second service time. Inspect the measured API latencies separately: more workers is not a claim that every latency improved.
+Three workers completed more jobs within the same observation window. API p95 did not improve and was worse for this run. Shared-runner contention is a possible explanation, not a measured causal conclusion. Scaling does not shorten the simulated service time.
 
-Completed-job latency is based only on the few jobs that finish before the deadline. Remaining queued/running jobs are censored, not treated as quick successes or silently omitted from the state counts. After recording the snapshot, the isolated test stops workers, advances only its own fixture ages and reconciles reservations. Those intentional cancellations are not production failures or natural timeout measurements.
+Finished-only completion latency has one/three samples; it cannot characterize all 50 users or establish a production tail-latency SLO. Unfinished jobs are censored at the deadline and all queued/running state counts are retained. After measurement, only test fixture ages are accelerated and their reservations reconciled; those deliberate cancellations are not application errors or natural timeout measurements.
 
-The test source is scripts/verify_load.py and tests/locustfile.py. API memory/CPU limits and worker memory limits come from the committed Compose file. Later report versions also record actual runner CPU/memory/software metadata. No capacity claim is made for the candidate's laptop or a production provider.
-
-Next performance work for a real deployment would include repeated trials, longer steady-state windows, confidence intervals, a sustained arrival process, failure/retry scenarios under load, database connection-pool tuning and a workload based on actual provider behavior.
+Source: scripts/verify_load.py and tests/locustfile.py. The result is a bounded comparative demonstration, not sustained capacity, a statistical confidence interval, or a benchmark for the candidate's laptop.

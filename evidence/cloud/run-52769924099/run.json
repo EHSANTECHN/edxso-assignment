@@ -1,0 +1,68 @@
+{
+  "run": "https://github.com/EHSANTECHN/edxso-assignment/actions/runs/52769924099",
+  "tested_commit": "f73fce474082cf12da5e0eaa2ada4542a6b0a4eb",
+  "overall_workflow": "success",
+  "scope": "Fresh isolated GitHub Actions stack, not the existing Codespace forwarding session",
+  "steps": [
+    {
+      "name": "Set up job",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+      "conclusion": "success"
+    },
+    {
+      "name": "Create ephemeral cloud-only demo secrets",
+      "conclusion": "success"
+    },
+    {
+      "name": "Validate Compose and build isolated stack",
+      "conclusion": "success"
+    },
+    {
+      "name": "Verify monitoring and complete synthetic journey",
+      "conclusion": "success"
+    },
+    {
+      "name": "Session and database privilege verification",
+      "conclusion": "success"
+    },
+    {
+      "name": "Worker registration recovery verification",
+      "conclusion": "success"
+    },
+    {
+      "name": "Ownership verification",
+      "conclusion": "success"
+    },
+    {
+      "name": "Credit, idempotency and recovery regression",
+      "conclusion": "success"
+    },
+    {
+      "name": "Application security and local alert delivery",
+      "conclusion": "success"
+    },
+    {
+      "name": "Save JSON reports in the cloud job summary",
+      "conclusion": "success"
+    },
+    {
+      "name": "Diagnostics on failure",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Stop isolated test stack",
+      "conclusion": "success"
+    },
+    {
+      "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+      "conclusion": "success"
+    },
+    {
+      "name": "Complete job",
+      "conclusion": "success"
+    }
+  ]
+}

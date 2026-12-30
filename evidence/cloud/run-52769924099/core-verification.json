@@ -1,0 +1,114 @@
+{
+  "timestamp_utc": "2026-12-30T14:30:03.883070+00:00",
+  "environment": "Isolated GitHub Actions Linux runner; real 30-second simulated jobs",
+  "checks": [
+    {
+      "test": "Anonymous access rejected",
+      "result": "PASS",
+      "details": "Both /me and /generate returned 401; new synthetic wallet starts at 10."
+    },
+    {
+      "test": "Reservation, concurrent idempotency and ownership",
+      "result": "PASS",
+      "details": {
+        "acceptance_ms": 36.05,
+        "duplicates": 8,
+        "wallet_during_run": {
+          "user_id": "314d975c-3ec1-42ac-a0e6-a8220e7a39b3",
+          "username": "verify_ddc2713086a",
+          "role": "user",
+          "balance": 10,
+          "reserved_credits": 1,
+          "available_credits": 9
+        },
+        "other_user_status": 404
+      }
+    },
+    {
+      "test": "Success charges exactly once; duplicate worker delivery ignored",
+      "result": "PASS",
+      "details": {
+        "job_id": "e28a68f0-5359-4be7-9809-86d63099cd0d",
+        "wallet_after": {
+          "user_id": "314d975c-3ec1-42ac-a0e6-a8220e7a39b3",
+          "username": "verify_ddc2713086a",
+          "role": "user",
+          "balance": 9,
+          "reserved_credits": 0,
+          "available_credits": 9
+        }
+      }
+    },
+    {
+      "test": "Generation failure releases reservation without charge",
+      "result": "PASS",
+      "details": {
+        "job": {
+          "job_id": "9eb85420-7783-4269-a877-6871ba252ed7",
+          "status": "failed",
+          "attempts": 1,
+          "result": null,
+          "error_code": "SIMULATED_FAILURE"
+        },
+        "wallet_after": {
+          "user_id": "314d975c-3ec1-42ac-a0e6-a8220e7a39b3",
+          "username": "verify_ddc2713086a",
+          "role": "user",
+          "balance": 9,
+          "reserved_credits": 0,
+          "available_credits": 9
+        }
+      }
+    },
+    {
+      "test": "Redis outage preserves durable accepted job",
+      "result": "PASS",
+      "details": "202 returned while Redis was stopped; PostgreSQL reservation recorded."
+    },
+    {
+      "test": "Queue delivery recovers after Redis restart",
+      "result": "PASS",
+      "details": "The same accepted job finished and charged one credit."
+    },
+    {
+      "test": "Killed worker recovered without double charge",
+      "result": "PASS",
+      "details": {
+        "job": {
+          "job_id": "955380ed-22d0-4b61-aa4d-0eee02b889d5",
+          "status": "finished",
+          "attempts": 2,
+          "result": {
+            "message": "Simulated video generation completed",
+            "simulated": true
+          },
+          "error_code": null
+        },
+        "method": "Killed worker during 30-second sleep; advanced only this synthetic job lease to the past to exercise recovery without a two-minute wait."
+      }
+    },
+    {
+      "test": "Concurrent requests cannot overspend; abandoned reservations released",
+      "result": "PASS",
+      "details": {
+        "accepted": 2,
+        "insufficient_credit": 8,
+        "wallet_after": {
+          "user_id": "6dac2dc6-e01f-4ca9-80e7-9dcec3cc828b",
+          "username": "verify_3f97f2e3a9c",
+          "role": "user",
+          "balance": 2,
+          "reserved_credits": 0,
+          "available_credits": 2
+        },
+        "method": "Paused dispatcher/worker; set only this synthetic account balance to two; advanced its queued job timestamps to test expiry."
+      }
+    },
+    {
+      "test": "Application database role is not privileged",
+      "result": "PASS",
+      "details": "NOSUPERUSER, NOCREATEDB, NOCREATEROLE verified in PostgreSQL."
+    }
+  ],
+  "overall": "PASS"
+}

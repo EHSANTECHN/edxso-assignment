@@ -1,0 +1,7 @@
+{
+  "scanner": "trivy 0.77.0",
+  "image": "edxso-api:checkpoint1",
+  "policy": "Fail on fixable HIGH/CRITICAL; this report is filtered to that gate and is not a complete all-severity inventory",
+  "findings": [],
+  "image_metadata": "sha256:3dee4c9129db2a83a6e6dcce1e214aa2cebfb16d629e754174de931f90484e03"
+}

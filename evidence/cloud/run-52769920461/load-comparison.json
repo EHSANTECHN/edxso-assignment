@@ -1,0 +1,93 @@
+{
+  "timestamp_utc": "2026-12-30T14:31:51.827879+00:00",
+  "scope": "Isolated GitHub Actions Linux runner, fictional accounts, HTTP gateway",
+  "method": "One 45-second observation with 50 concurrent users per configuration; one job per user. Login/registration occur before measurement. Unfinished jobs are censored, then their fixture reservations are released by accelerated reconciliation. No production data or user database is touched.",
+  "trials": [
+    {
+      "label": "baseline",
+      "workers": 1,
+      "configured_users": 50,
+      "observed_peak_users": 50,
+      "observation_seconds": 45,
+      "job_states_at_window_end": {
+        "accepted": 50,
+        "finished": 1,
+        "failed": 0,
+        "queued": 48,
+        "running": 1
+      },
+      "http": [
+        {
+          "method": "POST",
+          "endpoint": "/api/generate",
+          "requests": 50,
+          "failures": 0,
+          "p50_ms": 610.0,
+          "p95_ms": 730.0,
+          "requests_per_second": 1.110506228267831
+        },
+        {
+          "method": "GET",
+          "endpoint": "/api/jobs/[id]",
+          "requests": 2030,
+          "failures": 0,
+          "p50_ms": 37.0,
+          "p95_ms": 270.0,
+          "requests_per_second": 45.086552867673944
+        }
+      ],
+      "completion_latency_finished_jobs_only": [
+        {
+          "completed_samples": 1,
+          "p50_ms": 31203.0,
+          "p95_ms": 31203.0
+        }
+      ],
+      "locust_exit_code": 0
+    },
+    {
+      "label": "scaled",
+      "workers": 3,
+      "configured_users": 50,
+      "observed_peak_users": 50,
+      "observation_seconds": 45,
+      "job_states_at_window_end": {
+        "accepted": 50,
+        "finished": 3,
+        "failed": 0,
+        "queued": 44,
+        "running": 3
+      },
+      "http": [
+        {
+          "method": "POST",
+          "endpoint": "/api/generate",
+          "requests": 50,
+          "failures": 0,
+          "p50_ms": 920.0,
+          "p95_ms": 1000.0,
+          "requests_per_second": 1.109769559109557
+        },
+        {
+          "method": "GET",
+          "endpoint": "/api/jobs/[id]",
+          "requests": 1861,
+          "failures": 0,
+          "p50_ms": 80.0,
+          "p95_ms": 590.0,
+          "requests_per_second": 41.305622990057714
+        }
+      ],
+      "completion_latency_finished_jobs_only": [
+        {
+          "completed_samples": 3,
+          "p50_ms": 32116.0,
+          "p95_ms": 32540.0
+        }
+      ],
+      "locust_exit_code": 0
+    }
+  ],
+  "overall": "PASS",
+  "interpretation_limit": "Single short runs establish observed behavior only. Completed-job latency excludes jobs unfinished at the deadline; this is not a sustained capacity or production SLO estimate. Scaling workers changes capacity, not the simulated 30-second service time."
+}

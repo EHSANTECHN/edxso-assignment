@@ -1,0 +1,71 @@
+{
+  "timestamp_utc": "2026-12-30T14:33:03.363334+00:00",
+  "scope": "Owned local demo, synthetic accounts only",
+  "checks": [
+    {
+      "test": "Role checks and privilege-injection rejection",
+      "result": "PASS",
+      "details": "Client role injection: 422; ordinary user admin request: 403; anonymous: 401; controlled synthetic admin: 200; role restored."
+    },
+    {
+      "test": "RLS and least-privilege transaction boundaries",
+      "result": "PASS",
+      "details": {
+        "wallet_isolation": "PASS",
+        "missing_context": "PASS",
+        "cross_user_insert": "PASS",
+        "direct_api_debit": "DENIED"
+      }
+    },
+    {
+      "test": "Before/after RLS evidence with rollback",
+      "result": "PASS",
+      "details": {
+        "baseline": "BEGIN\nALTER TABLE\nSET\nCONTROLLED_BASELINE_VISIBLE=10\nRESET\nROLLBACK",
+        "after": "Application context sees one wallet; no context sees none.",
+        "method": "RLS disabled only inside the administrator transaction; transaction rolled back immediately. No persisted policy or data change."
+      }
+    },
+    {
+      "test": "Job and downloadable artifact ownership",
+      "result": "PASS",
+      "details": {
+        "owner": 200,
+        "other_user": 404,
+        "anonymous": 401,
+        "artifact": "Fictional JSON result; no public object storage."
+      }
+    },
+    {
+      "test": "Controlled scraping before/after rate enforcement",
+      "result": "PASS",
+      "details": {
+        "requests_each": 60,
+        "concurrency": 10,
+        "before_dry_run": {
+          "200": 60
+        },
+        "after_enforced": {
+          "200": 11,
+          "429": 49
+        },
+        "configuration_restored": true
+      }
+    },
+    {
+      "test": "Edge restrictions and frontend exposure review",
+      "result": "PASS",
+      "details": "Private/source paths: 404; forbidden method: 405; oversized request: 413; no backend secret references in the served bundle. Same-origin API config is public, not a secret."
+    },
+    {
+      "test": "Repeated authorization failures trigger a security alert",
+      "result": "PASS",
+      "details": {
+        "state": "firing",
+        "alert": "RepeatedAuthorizationFailures",
+        "delivery": "Local Alertmanager webhook receiver; no external messages sent."
+      }
+    }
+  ],
+  "overall": "PASS"
+}

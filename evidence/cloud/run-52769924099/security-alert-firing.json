@@ -1,0 +1,15 @@
+{
+  "labels": {
+    "alertname": "RepeatedAuthorizationFailures",
+    "owner": "demo-operator",
+    "severity": "warning"
+  },
+  "annotations": {
+    "description": "Review request IDs and edge logs; rate-limit abusive sources without logging tokens.",
+    "runbook_url": "docs/OPERATIONS.md",
+    "summary": "RepeatedAuthorizationFailures"
+  },
+  "state": "firing",
+  "activeAt": "2026-12-30T14:34:33.212208385Z",
+  "value": "2.1818181818181817e+01"
+}

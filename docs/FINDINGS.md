@@ -18,3 +18,13 @@ Two-fix before/after plan: compare RLS-disabled visibility inside a single rolle
 The API trusts its server-side session-to-user mapping. A fully compromised trusted application or privileged worker is outside the guarantee of API RLS context. Redis is private to the demo network but has no independent application authentication; network access and trusted containers remain important.
 
 The local operator API port bypasses edge limits. Loopback binding makes that acceptable for this exercise, but production must remove or separately protect that exposure. The gateway is basic traffic control, not a complete WAF, CAPTCHA or distributed bot-defense service.
+
+
+## Cloud retest updates
+
+- Fresh cloud monitoring, session, ownership, worker-registry and credit/security regression runs succeeded; raw JSON and tested source revisions are under evidence/cloud/.
+- Real Chrome verified generation success/failure/replay and the Codespaces Monitoring-link hostname.
+- The measured Locust comparison observed 50 users with no HTTP failures. Its short-window limits are retained in PERFORMANCE.md.
+- Python dependency audit reported no advisories for the 27 lock entries; Gitleaks reported zero repository-history findings in the saved runs.
+- The first app-image scan found five fixable HIGH findings in packaging/networking dependencies bundled with unused runtime installation tooling (msgpack, setuptools and urllib3). The runtime now removes pip/setuptools/ensurepip after installing and checking the application dependencies. The base image is digest-pinned. A subsequent browser/load/scan workflow passed, with zero findings under the configured fixable HIGH/CRITICAL gate. Unfixed or lower-severity findings are outside that filtered gate, not declared absent.
+- The current Codespace itself could not be operated remotely: GitHub's Codespaces API returned HTTP 403. Isolated CI verification is not represented as repair of its live browser-forwarding session.

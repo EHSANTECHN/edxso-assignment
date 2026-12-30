@@ -1,0 +1,30 @@
+{
+  "timestamp_utc": "2026-12-30T14:17:29.100708+00:00",
+  "overall": "PASS",
+  "checks": [
+    {
+      "test": "Random fabricated session token rejected",
+      "result": "PASS"
+    },
+    {
+      "test": "Stored password uses Argon2id; password value not printed",
+      "result": "PASS"
+    },
+    {
+      "test": "Expired session rejected; expiry accelerated only for synthetic account",
+      "result": "PASS"
+    },
+    {
+      "test": "Revoked session rejected",
+      "result": "PASS"
+    },
+    {
+      "test": "Application role cannot create public tables",
+      "result": "PASS"
+    },
+    {
+      "test": "Application role cannot update or delete credit audit events",
+      "result": "PASS"
+    }
+  ]
+}

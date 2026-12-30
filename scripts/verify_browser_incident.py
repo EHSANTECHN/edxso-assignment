@@ -26,6 +26,10 @@ def restore():
     dc("up", "-d", "--no-deps", "--no-build", "--wait", "--wait-timeout", "90", "api")
     dc("exec", "-T", "edge", "nginx", "-s", "reload")
 
+def firing():
+    _, response = http("http://127.0.0.1:9090", "/api/v1/alerts")
+    return any(a["labels"].get("alertname") == "FrontendJourneyFailed" and a["state"] == "firing" for a in response["data"]["alerts"])
+
 def main():
     if os.environ.get("GITHUB_ACTIONS") != "true":
         raise SystemExit("Incident mutation is limited to an isolated GitHub Actions test stack")
@@ -33,15 +37,13 @@ def main():
     destination = ROOT / "evidence/browser-incident-verification.json"
     try:
         wait_for(lambda: metric("edxso_frontend_journey_success") == 1, 180, "Browser baseline did not pass")
+        wait_for(lambda: not firing(), 30, "Startup frontend alert did not resolve before the drill")
         # Clear only the isolated receiver's bounded audit buffer before the drill.
         dc("exec", "-T", "redis", "redis-cli", "DEL", "edxso:alert_notifications")
         started = time.monotonic()
         fault_epoch = time.time()
         dc("-f", str(ROOT / "compose.yaml"), "-f", str(ROOT / "compose.browser.yaml"), "-f", str(ROOT / "compose.incident.yaml"), "up", "-d", "--no-deps", "--no-build", "--wait", "--wait-timeout", "90", "api")
         dc("exec", "-T", "edge", "nginx", "-s", "reload")
-        def firing():
-            _, response = http("http://127.0.0.1:9090", "/api/v1/alerts")
-            return any(a["labels"].get("alertname") == "FrontendJourneyFailed" and a["state"] == "firing" for a in response["data"]["alerts"])
         wait_for(firing, max(1, 295 - (time.monotonic()-started)), "Frontend alert did not fire within five minutes")
         report["deployment_to_firing_seconds"] = round(time.monotonic()-started, 2)
         assert report["deployment_to_firing_seconds"] < 300

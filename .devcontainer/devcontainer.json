@@ -1,0 +1,33 @@
+{
+  "name": "EDXSO cloud development",
+  "image": "mcr.microsoft.com/devcontainers/universal:2",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "forwardPorts": [
+    8080,
+    3000,
+    9090,
+    8000
+  ],
+  "portsAttributes": {
+    "8080": {
+      "label": "EDXSO demo gateway",
+      "onAutoForward": "notify"
+    },
+    "3000": {
+      "label": "Grafana",
+      "onAutoForward": "silent"
+    },
+    "9090": {
+      "label": "Prometheus",
+      "onAutoForward": "silent"
+    },
+    "8000": {
+      "label": "Operator API",
+      "onAutoForward": "silent"
+    }
+  },
+  "postCreateCommand": "python3 scripts/initialize_cloud.py",
+  "remoteUser": "codespace"
+}

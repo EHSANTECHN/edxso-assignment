@@ -1,0 +1,40 @@
+{
+  "source_commit": "9f3e9f8d247025709322c7759d3600758f81dd4c",
+  "private_repository": true,
+  "python_files_parsed": 32,
+  "json_files_parsed": 32,
+  "tracked_environment_or_secret_files": false,
+  "cloud_checks": [
+    {
+      "id": 52769924099,
+      "conclusion": "success",
+      "url": "https://github.com/EHSANTECHN/edxso-assignment/actions/runs/52769924099"
+    },
+    {
+      "id": 52772495175,
+      "conclusion": "success",
+      "url": "https://github.com/EHSANTECHN/edxso-assignment/actions/runs/52772495175"
+    },
+    {
+      "id": 52772490530,
+      "conclusion": "success",
+      "url": "https://github.com/EHSANTECHN/edxso-assignment/actions/runs/52772490530"
+    },
+    {
+      "id": 52774597587,
+      "conclusion": "success",
+      "url": "https://github.com/EHSANTECHN/edxso-assignment/actions/runs/52774597587"
+    },
+    {
+      "id": 52776228445,
+      "conclusion": "success",
+      "url": "https://github.com/EHSANTECHN/edxso-assignment/actions/runs/52776228445"
+    }
+  ],
+  "pdf_pages_visually_reviewed": 4,
+  "architecture_and_attack_surface_diagrams_visually_reviewed": true,
+  "load_chart_visually_reviewed": true,
+  "live_codespace_updated": false,
+  "live_codespace_blocker": "GitHub Codespaces management API returned HTTP 403; existing session was not updated remotely.",
+  "local_builds_or_dependency_installs": false
+}

@@ -1,0 +1,29 @@
+name: Cloud submission documents
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  documents:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      PUPPETEER_SKIP_DOWNLOAD: "true"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Prepare cloud-only document tools
+        run: |
+          python3 -m venv work/report-venv
+          work/report-venv/bin/pip install --quiet --disable-pip-version-check reportlab==5.2.0 pypdf==7.4.2 pymupdf==2.3 matplotlib==3.11.2
+      - name: Generate and verify four-page postmortem and measured load chart
+        run: work/report-venv/bin/python scripts/build_submission_report.py
+      - name: Render editable Mermaid sources as diagrams
+        run: |
+          export PUPPETEER_EXECUTABLE_PATH="$(command -v google-chrome)"
+          printf '%s\n' '{"args":["--no-sandbox"]}' > work/puppeteer.json
+          npx --yes --package @mermaid-js/mermaid-cli@12.2.0 mmdc -i docs/current-architecture.mmd -o output/architecture.svg -p work/puppeteer.json
+          npx --yes --package @mermaid-js/mermaid-cli@12.2.0 mmdc -i docs/attack-surface.mmd -o output/attack-surface.svg -p work/puppeteer.json
+      - name: Deliver verified small files through cloud logs
+        run: python3 scripts/emit_report_files.py

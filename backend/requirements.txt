@@ -1,0 +1,7 @@
+fastapi==0.170.2
+uvicorn==0.58.0
+psycopg[binary]==3.3.11
+redis==8.2.1
+rq==2.12.0
+pwdlib[argon2]==0.4.2
+prometheus-client==0.27.0

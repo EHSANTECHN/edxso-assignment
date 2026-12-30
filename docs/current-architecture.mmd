@@ -1,0 +1,18 @@
+flowchart LR
+  U["Browser: token in memory"] -->|"127.0.0.1:8080"| E["Nginx gateway: limits and path rules"]
+  E --> A["FastAPI: session, owner checks, relative API config"]
+  O["Local operator"] -->|"127.0.0.1:8000 debug; bypasses edge"| A
+  A -->|"edxso_app: scoped SQL and narrow auth functions"| P[("PostgreSQL: users, sessions, wallets, durable jobs, ledger")]
+  D["Dispatcher and lease reconciliation"] -->|"edxso_worker: table-limited BYPASSRLS"| P
+  D --> R[("Redis: delivery and heartbeats")]
+  R --> W["Resilient RQ worker"]
+  W -->|"claim, simulate 30s, atomic settlement"| P
+  X["Exporter and config-aware HTTP synthetic"] --> E
+  X --> P
+  X --> R
+  M["Prometheus: rules and scraping"] --> A
+  M --> X
+  M --> AM["Alertmanager"]
+  AM -->|"internal webhook"| X
+  G["Grafana: localhost:3000 viewer"] --> M
+  MIG["One-shot migration: admin secret"] --> P

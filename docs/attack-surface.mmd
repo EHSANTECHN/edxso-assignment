@@ -1,0 +1,12 @@
+flowchart TB
+  B["User-controlled browser and request input"] -->|"Credentials, UUIDs, JSON, bearer token"| ED["Loopback gateway: rate/method/body/path controls"]
+  ED --> API["Trusted API: validates session and selects transaction user context"]
+  API -->|"Restricted edxso_app"| DB[("Private PostgreSQL: row policies and ledger constraints")]
+  Q["Private Redis: RQ payloads and heartbeat state"] --> WK["Trusted worker/dispatcher with separate secret"]
+  WK -->|"Limited tables; BYPASSRLS"| DB
+  SEC["Ignored local secret mounts"] --> API
+  SEC --> WK
+  OP["Local operator/admin"] -->|"Direct API debug and Docker authority"| API
+  OP -->|"Migration role; bypasses app boundaries"| DB
+  MON["Local monitoring viewers"] --> OBS["Grafana and Prometheus: loopback only"]
+  OBS -->|"May expose operational metadata"| OP

@@ -1,0 +1,421 @@
+name: edxso-assignment
+services:
+  api:
+    image: edxso-api:checkpoint1
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    ports:
+    - 127.0.0.1:${API_PORT:-8000}:8000
+    environment:
+      DB_HOST: db
+      DB_NAME: edxso
+      DB_USER: edxso_app
+      DB_PASSWORD_FILE: /run/secrets/db_app_password
+      REDIS_URL: redis://redis:6379/0
+      FRONTEND_API_BASE: ''
+    secrets:
+    - db_app_password
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready',
+        timeout=8)
+      interval: 15s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    read_only: true
+    tmpfs:
+    - /tmp:size=16m,mode=1777
+    cap_drop:
+    - ALL
+    security_opt:
+    - no-new-privileges:true
+    mem_limit: 256m
+    cpus: 0.75
+    restart: unless-stopped
+    networks:
+    - frontend
+    - backend
+    logging:
+      driver: json-file
+      options:
+        max-size: 5m
+        max-file: '2'
+  worker:
+    image: edxso-api:checkpoint1
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    command:
+    - rq
+    - worker
+    - --worker-class
+    - app.reliable_worker.ResilientWorker
+    - --url
+    - redis://redis:6379/0
+    - --worker-ttl
+    - '420'
+    - --maintenance-interval
+    - '30'
+    - --with-scheduler
+    - generations
+    environment:
+      DB_HOST: db
+      DB_NAME: edxso
+      DB_USER: edxso_worker
+      DB_PASSWORD_FILE: /run/secrets/db_worker_password
+      REDIS_URL: redis://redis:6379/0
+    secrets:
+    - db_worker_password
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    read_only: true
+    tmpfs:
+    - /tmp:size=16m,mode=1777
+    cap_drop:
+    - ALL
+    security_opt:
+    - no-new-privileges:true
+    mem_limit: 256m
+    restart: unless-stopped
+    networks:
+    - backend
+    logging:
+      driver: json-file
+      options:
+        max-size: 5m
+        max-file: '2'
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import os; from datetime import datetime,timezone; from redis import Redis;
+        from rq import Worker; r=Redis.from_url(os.environ['REDIS_URL']); assert any(w.last_heartbeat
+        and (datetime.now(timezone.utc)-w.last_heartbeat).total_seconds()<450 for
+        w in Worker.all(connection=r))
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+  dispatcher:
+    image: edxso-api:checkpoint1
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    command:
+    - python
+    - -m
+    - app.dispatcher
+    environment:
+      DB_HOST: db
+      DB_NAME: edxso
+      DB_USER: edxso_worker
+      DB_PASSWORD_FILE: /run/secrets/db_worker_password
+      REDIS_URL: redis://redis:6379/0
+    secrets:
+    - db_worker_password
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import os, redis; r = redis.Redis.from_url(os.environ['REDIS_URL'], socket_connect_timeout=2,
+        socket_timeout=2); assert r.exists('edxso:dispatcher:heartbeat')
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    read_only: true
+    tmpfs:
+    - /tmp:size=16m,mode=1777
+    cap_drop:
+    - ALL
+    security_opt:
+    - no-new-privileges:true
+    mem_limit: 128m
+    restart: unless-stopped
+    networks:
+    - backend
+    logging:
+      driver: json-file
+      options:
+        max-size: 5m
+        max-file: '2'
+  migrate:
+    image: postgres:17-alpine
+    command:
+    - sh
+    - /migrations/apply-migrations.sh
+    secrets:
+    - db_admin_password
+    - db_worker_password
+    volumes:
+    - ./infra/db:/migrations:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    mem_limit: 64m
+    restart: 'no'
+    networks:
+    - backend
+    logging:
+      driver: json-file
+      options:
+        max-size: 5m
+        max-file: '2'
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: edxso
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_admin_password
+    secrets:
+    - db_admin_password
+    - db_app_password
+    volumes:
+    - postgres_data:/var/lib/postgresql/data
+    - ./infra/db/01-app-role.sh:/docker-entrypoint-initdb.d/01-app-role.sh:ro
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - pg_isready -U postgres -d edxso
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    mem_limit: 256m
+    shm_size: 64m
+    restart: unless-stopped
+    networks:
+    - backend
+    logging:
+      driver: json-file
+      options:
+        max-size: 5m
+        max-file: '2'
+  redis:
+    image: redis:8-alpine
+    command:
+    - redis-server
+    - --appendonly
+    - 'yes'
+    - --maxmemory
+    - 64mb
+    - --maxmemory-policy
+    - noeviction
+    volumes:
+    - redis_data:/data
+    healthcheck:
+      test:
+      - CMD
+      - redis-cli
+      - ping
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 128m
+    restart: unless-stopped
+    networks:
+    - backend
+    logging:
+      driver: json-file
+      options:
+        max-size: 5m
+        max-file: '2'
+  edge:
+    read_only: true
+    cap_drop: &id001
+    - ALL
+    security_opt: &id002
+    - no-new-privileges:true
+    restart: unless-stopped
+    logging: &id003
+      driver: json-file
+      options:
+        max-size: 5m
+        max-file: '2'
+    image: nginx:stable-alpine
+    user: 101:101
+    ports:
+    - 127.0.0.1:8080:8080
+    volumes:
+    - ./infra/edge/nginx.conf:/etc/nginx/nginx.conf:ro
+    tmpfs:
+    - /tmp:size=8m,mode=1777
+    - /var/cache/nginx:size=8m,mode=1777
+    - /var/run:size=1m,mode=1777
+    mem_limit: 32m
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+    - frontend
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:8080/health
+      interval: 15s
+      timeout: 5s
+      retries: 3
+  exporter:
+    read_only: true
+    cap_drop: *id001
+    security_opt: *id002
+    restart: unless-stopped
+    logging: *id003
+    image: edxso-api:checkpoint1
+    command:
+    - python
+    - -m
+    - app.metrics_exporter
+    environment:
+      DB_HOST: db
+      DB_NAME: edxso
+      DB_USER: edxso_worker
+      DB_PASSWORD_FILE: /run/secrets/db_worker_password
+      REDIS_URL: redis://redis:6379/0
+      SYNTHETIC_BASE_URL: http://edge:8080
+    secrets:
+    - db_worker_password
+    - synthetic_password
+    mem_limit: 96m
+    networks:
+    - backend
+    - frontend
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      edge:
+        condition: service_healthy
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:9101/metrics',timeout=5)
+      interval: 15s
+      timeout: 8s
+      retries: 3
+      start_period: 30s
+  prometheus:
+    read_only: true
+    cap_drop: *id001
+    security_opt: *id002
+    restart: unless-stopped
+    logging: *id003
+    image: prom/prometheus:latest
+    command:
+    - --config.file=/etc/prometheus/prometheus.yml
+    - --storage.tsdb.path=/prometheus
+    - --storage.tsdb.retention.time=24h
+    - --storage.tsdb.retention.size=128MB
+    ports:
+    - 127.0.0.1:9090:9090
+    volumes:
+    - ./infra/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    - ./infra/monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+    - prometheus_data:/prometheus
+    mem_limit: 192m
+    networks:
+    - backend
+    - frontend
+    depends_on:
+    - api
+    - exporter
+  alertmanager:
+    read_only: true
+    cap_drop: *id001
+    security_opt: *id002
+    restart: unless-stopped
+    logging: *id003
+    image: prom/alertmanager:latest
+    command:
+    - --config.file=/etc/alertmanager/alertmanager.yml
+    - --storage.path=/alertmanager
+    volumes:
+    - ./infra/monitoring/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+    - alertmanager_data:/alertmanager
+    mem_limit: 64m
+    networks:
+    - frontend
+    depends_on:
+    - exporter
+  grafana:
+    read_only: true
+    cap_drop: *id001
+    security_opt: *id002
+    restart: unless-stopped
+    logging: *id003
+    image: grafana/grafana:latest
+    ports:
+    - 127.0.0.1:3000:3000
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: 'true'
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana_password
+      GF_USERS_ALLOW_SIGN_UP: 'false'
+      GF_ANALYTICS_REPORTING_ENABLED: 'false'
+      GF_ANALYTICS_CHECK_FOR_UPDATES: 'false'
+      GF_UNIFIED_ALERTING_ENABLED: 'false'
+      GF_LOG_MODE: console
+    secrets:
+    - grafana_password
+    volumes:
+    - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+    - ./infra/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    - grafana_data:/var/lib/grafana
+    tmpfs:
+    - /tmp:size=16m,mode=1777
+    mem_limit: 256m
+    networks:
+    - frontend
+    depends_on:
+    - prometheus
+secrets:
+  db_admin_password:
+    file: ./.secrets/db_admin_password.txt
+  db_app_password:
+    file: ./.secrets/db_app_password.txt
+  db_worker_password:
+    file: ./.secrets/db_worker_password.txt
+  grafana_password:
+    file: ./.secrets/grafana_password.txt
+  synthetic_password:
+    file: ./.secrets/synthetic_password.txt
+volumes:
+  postgres_data: null
+  redis_data: null
+  grafana_data: {}
+  prometheus_data: {}
+  alertmanager_data: {}
+networks:
+  frontend: null
+  backend:
+    internal: true

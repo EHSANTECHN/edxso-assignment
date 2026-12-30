@@ -1,0 +1,83 @@
+groups:
+- name: edxso
+  rules:
+  - alert: FrontendJourneyFailed
+    expr: (edxso_frontend_journey_success == 0) and on() (edxso_synthetic_maintenance
+      == 0)
+    for: 30s
+    labels:
+      severity: critical
+      owner: demo-operator
+    annotations:
+      summary: FrontendJourneyFailed
+      description: Check frontend API configuration and generation journey; roll back
+        the frontend release and reconcile affected credits.
+      runbook_url: docs/OPERATIONS.md
+  - alert: FrontendProbeStale
+    expr: (edxso_frontend_probe_age_seconds > 180) and on() (edxso_synthetic_maintenance
+      == 0)
+    for: 15s
+    labels:
+      severity: warning
+      owner: demo-operator
+    annotations:
+      summary: FrontendProbeStale
+      description: Inspect exporter/probe logs and dependencies; a stale probe cannot
+        detect failed journeys.
+      runbook_url: docs/OPERATIONS.md
+  - alert: WorkerUnavailable
+    expr: edxso_workers_up < 1
+    for: 30s
+    labels:
+      severity: critical
+      owner: demo-operator
+    annotations:
+      summary: WorkerUnavailable
+      description: Inspect worker logs and restart workers; watch queue age and reconcile
+        expired leases.
+      runbook_url: docs/OPERATIONS.md
+  - alert: QueueBacklog
+    expr: edxso_oldest_queued_seconds > 90
+    for: 30s
+    labels:
+      severity: warning
+      owner: demo-operator
+    annotations:
+      summary: QueueBacklog
+      description: Check worker availability and scale workers if capacity is the
+        bottleneck.
+      runbook_url: docs/OPERATIONS.md
+  - alert: JobFailureRate
+    expr: sum(rate(edxso_jobs_completed_total{outcome="failure"}[5m])) / clamp_min(sum(rate(edxso_jobs_completed_total[5m])),0.001)
+      > 0.2
+    for: 30s
+    labels:
+      severity: warning
+      owner: demo-operator
+    annotations:
+      summary: JobFailureRate
+      description: Inspect failed job error codes and credit release events before
+        retrying.
+      runbook_url: docs/OPERATIONS.md
+  - alert: RepeatedAuthorizationFailures
+    expr: sum(increase(edxso_http_requests_total{status=~"401|403"}[1m])) > 10
+    for: 15s
+    labels:
+      severity: warning
+      owner: demo-operator
+    annotations:
+      summary: RepeatedAuthorizationFailures
+      description: Review request IDs and edge logs; rate-limit abusive sources without
+        logging tokens.
+      runbook_url: docs/OPERATIONS.md
+  - alert: AbnormalAPIRequestVolume
+    expr: sum(rate(edxso_http_requests_total{route=~"/api/.*"}[1m])) > 10
+    for: 15s
+    labels:
+      severity: warning
+      owner: demo-operator
+    annotations:
+      summary: AbnormalAPIRequestVolume
+      description: Check whether traffic is authorized load testing or scraping; inspect
+        429 and authorization failures.
+      runbook_url: docs/OPERATIONS.md

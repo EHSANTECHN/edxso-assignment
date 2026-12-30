@@ -1,0 +1,12 @@
+route:
+  receiver: local-audit
+  group_by:
+  - alertname
+  group_wait: 5s
+  group_interval: 15s
+  repeat_interval: 1h
+receivers:
+- name: local-audit
+  webhook_configs:
+  - url: http://exporter:9101/alerts
+    send_resolved: true

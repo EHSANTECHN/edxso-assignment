@@ -1,0 +1,12 @@
+.git
+.env
+.env.*
+.secrets
+**/__pycache__
+.venv
+work
+docs
+evidence
+scripts
+README.md
+AI_USAGE.md

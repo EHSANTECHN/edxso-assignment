@@ -1,0 +1,33 @@
+name: Cloud monitoring verification
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: edxso-monitoring-verification
+  cancel-in-progress: false
+jobs:
+  monitoring:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Create ephemeral cloud-only demo secrets
+        run: python3 scripts/initialize_cloud.py
+      - name: Validate Compose and build isolated stack
+        run: |
+          docker compose config --quiet
+          docker compose build api
+          docker compose up -d --no-build --wait --wait-timeout 180
+      - name: Verify monitoring and complete synthetic journey
+        run: python3 scripts/verify_monitoring.py
+      - name: Diagnostics on failure
+        if: failure()
+        run: |
+          docker compose ps -a
+          docker compose logs --tail 25 api worker dispatcher exporter prometheus grafana
+      - name: Stop isolated test stack
+        if: always()
+        run: docker compose down --remove-orphans

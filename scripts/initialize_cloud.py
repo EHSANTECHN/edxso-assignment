@@ -3,8 +3,8 @@ import os
 from pathlib import Path
 import secrets
 
-if os.environ.get("CODESPACES") != "true":
-    raise SystemExit("This initializer runs only inside GitHub Codespaces; no local files changed.")
+if os.environ.get("CODESPACES") != "true" and os.environ.get("GITHUB_ACTIONS") != "true":
+    raise SystemExit("This initializer runs only in GitHub Codespaces or Actions; no local files changed.")
 root = Path(__file__).resolve().parents[1]
 folder = root / ".secrets"
 folder.mkdir(exist_ok=True, mode=0o700)

@@ -172,6 +172,7 @@ services:
     - /migrations/apply-migrations.sh
     secrets:
     - db_admin_password
+    - db_app_password
     - db_worker_password
     volumes:
     - ./infra/db:/migrations:ro

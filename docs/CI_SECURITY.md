@@ -1,6 +1,6 @@
 # Cloud verification and release policy
 
-Two manually dispatched GitHub Actions workflows use standard Ubuntu runners, contents:read permissions, a pinned checkout commit and disabled checkout credential persistence. They have 20/25-minute job limits, no scheduled keepalive, no paid larger runner, no uploaded artifacts and no configured build cache.
+Functional and quality GitHub Actions workflows run on relevant pull requests or manual dispatch. Separate incident/report workflows remain manual. These workflows use standard Ubuntu runners, contents:read permissions, a pinned checkout commit and disabled checkout credential persistence. They have 20/25-minute job limits, no scheduled keepalive, no paid larger runner, no uploaded artifacts and no configured build cache.
 
 Private-repository Actions consume included account quota. The account screenshot showed no valid payment method; no payment information or paid resource has been added. Included usage is finite and is not a claim of unlimited free computing.
 
@@ -26,7 +26,7 @@ Scans and gates:
 | Gitleaks v8.30.1 | Fail on detected repository-history secrets; redact output | A clean result does not prove absence of every possible credential |
 | Trivy 0.77.0 | Fail on fixable HIGH/CRITICAL findings in the built app image | Current command filters by severity and ignores unfixed findings; it is not a complete all-severity inventory |
 
-The scanner image tags are versioned but not digest-pinned yet; record resolved versions and review supply-chain provenance before production. Runtime service/base-image tags are mutable and remain a reproducibility limitation. Python dependencies are version-locked but do not yet use a hash-verified wheel lock.
+The scanner image tags are versioned but not digest-pinned yet; record resolved versions and review supply-chain provenance before production. The application base is now digest-pinned; other service and browser-probe tags remain a reproducibility limitation. The app-image Trivy gate does not cover all third-party service/browser images. Python dependencies are version-locked but do not yet use a hash-verified wheel lock.
 
 ## Release decision
 

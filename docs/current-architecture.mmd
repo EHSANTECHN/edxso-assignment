@@ -16,3 +16,5 @@ flowchart LR
   AM -->|"internal webhook"| X
   G["Grafana: localhost:3000 viewer"] --> M
   MIG["One-shot migration: admin secret"] --> P
+  BP["Optional continuous Chromium UI probe"] --> E
+  BP -->|"UI result metadata"| R

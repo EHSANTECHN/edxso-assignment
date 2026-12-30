@@ -1,5 +1,13 @@
 name: Cloud browser load and scans
 on:
+  pull_request:
+    paths:
+      - "backend/**"
+      - "infra/**"
+      - "scripts/**"
+      - "tests/**"
+      - "compose*.yaml"
+      - ".github/workflows/**"
   workflow_dispatch:
 permissions:
   contents: read

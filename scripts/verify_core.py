@@ -122,12 +122,13 @@ def main():
 
     code, crash, _ = submit(token_a)
     assert code == 202
-    for _ in range(20):
+    # A 30-second probe may already occupy the single worker.
+    for _ in range(90):
         state = request('GET', '/api/jobs/' + crash['job_id'], token=token_a)[1]
         if state['status'] == 'running':
             break
         time.sleep(1)
-    assert state['status'] == 'running'
+    assert state['status'] == 'running', 'Fault fixture was not running: ' + str(state)
     try:
         dc('kill', '-s', 'SIGKILL', 'worker')
         sql("UPDATE generation_jobs SET lease_expires_at=now()-interval '1 second' WHERE id='" + crash['job_id'] + "' AND user_id='" + a['user_id'] + "'")

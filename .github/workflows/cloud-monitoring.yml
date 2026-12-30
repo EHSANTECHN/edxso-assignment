@@ -35,7 +35,10 @@ jobs:
       - name: Ownership verification
         run: docker compose exec -T api python - < scripts/verify_job_ownership.py
       - name: Credit, idempotency and recovery regression
-        run: python3 scripts/verify_core.py
+        run: |
+          docker compose exec -T redis redis-cli SET edxso:probe:paused 1 EX 900
+          python3 scripts/verify_core.py
+          docker compose exec -T redis redis-cli DEL edxso:probe:paused
       - name: Application security and local alert delivery
         run: python3 scripts/verify_application_security.py
       - name: Save JSON reports in the cloud job summary

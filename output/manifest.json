@@ -1,0 +1,51 @@
+{
+  "source_run": "https://github.com/EHSANTECHN/edxso-assignment/actions/runs/52774597587",
+  "result": "Generated and programmatically verified; visual review pending",
+  "files": [
+    {
+      "path": "output/pdf/postmortem.pdf",
+      "bytes": 10169,
+      "sha256": "e815e78db1fcc110584c7a1dd2e167f4f182ebb4d183c15b9bdc69dce0b8b4db"
+    },
+    {
+      "path": "output/architecture.svg",
+      "bytes": 219295,
+      "sha256": "5c648cd92631b7c783e841d07ffb8a17d3d2122379747b998f6643b6f3323f03"
+    },
+    {
+      "path": "output/attack-surface.svg",
+      "bytes": 209255,
+      "sha256": "ff49863fb2d9a5f0de561880be7181b84166e5eb9470edd7d9840e9c48a1e136"
+    },
+    {
+      "path": "output/load-comparison.png",
+      "bytes": 34434,
+      "sha256": "422d1ec32bae81449e1862978fe936d4e628bba5e92b99864dddfb9fc8ba2981"
+    },
+    {
+      "path": "output/load-comparison.svg",
+      "bytes": 39986,
+      "sha256": "90644147b30759eaf40d6190e3936b97decb16cdd06d11bbe659695e89437414"
+    },
+    {
+      "path": "output/pdf/postmortem-page-1.png",
+      "bytes": 69147,
+      "sha256": "6214f0d16aebcec42cd3afe2764476a7a3e56ebb335e9fa5c511d3f7939a4a8f"
+    },
+    {
+      "path": "output/pdf/postmortem-page-2.png",
+      "bytes": 68480,
+      "sha256": "1d9039d68201d06ec0f1538b15e22eab17f2b5ca403a52a4b65b814478b92662"
+    },
+    {
+      "path": "output/pdf/postmortem-page-3.png",
+      "bytes": 60413,
+      "sha256": "367e5daf1b4e3e754f354b1721a00cf1f533ee9cf3c793b7902444c5f0a78140"
+    },
+    {
+      "path": "output/pdf/postmortem-page-4.png",
+      "bytes": 68479,
+      "sha256": "faa9f889d78f68060c878ba5ad1492e9fce9a1a63140ab0a50f1376ff3aef915"
+    }
+  ]
+}

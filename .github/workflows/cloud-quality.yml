@@ -1,0 +1,56 @@
+name: Cloud browser load and scans
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: edxso-cloud-quality
+  cancel-in-progress: false
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      DOCKER_EXE: docker
+      TEST_ENVIRONMENT: Isolated GitHub Actions Linux runner
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Prepare ephemeral cloud environment
+        run: |
+          python3 scripts/initialize_cloud.py
+          mkdir -p evidence work
+          python3 -m venv work/quality-venv
+          work/quality-venv/bin/pip install --disable-pip-version-check --quiet playwright==1.66.1 locust==2.49.0 pip-audit==2.10.1
+      - name: Fresh build and service readiness
+        run: |
+          docker compose config --quiet
+          docker compose build api
+          docker compose up -d --no-build --wait --wait-timeout 180
+          python3 scripts/verify_monitoring.py
+      - name: Real browser journey and Codespaces URL regression
+        run: work/quality-venv/bin/python scripts/verify_browser.py
+      - name: Measured 50-user load comparison
+        run: work/quality-venv/bin/python scripts/verify_load.py
+      - name: Dependency audit
+        if: always() && !cancelled()
+        run: work/quality-venv/bin/pip-audit --disable-pip --no-deps -r backend/requirements.lock --strict --progress-spinner off --format json --output work/dependency-scan.json
+      - name: Redacted secret scan of repository history
+        if: always() && !cancelled()
+        run: docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/repo:ro" -v "$PWD/work:/report" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact --no-banner --report-format json --report-path /report/secret-scan.json
+      - name: Block fixable high and critical image vulnerabilities
+        if: always() && !cancelled()
+        run: docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/work:/reports" aquasec/trivy:0.77.0 image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --format json --output /reports/container-scan.json edxso-api:checkpoint1
+      - name: Compact cloud evidence
+        if: always()
+        run: |
+          python3 scripts/summarize_cloud.py
+      - name: Diagnostics on failure
+        if: failure()
+        run: |
+          docker compose ps -a
+          docker compose logs --tail 15 api worker dispatcher exporter grafana prometheus
+      - name: Stop isolated test stack
+        if: always()
+        run: docker compose down --remove-orphans

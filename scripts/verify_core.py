@@ -158,7 +158,7 @@ def main():
     check('Application database role is not privileged', 'NOSUPERUSER, NOCREATEDB, NOCREATEROLE verified in PostgreSQL.')
 
 if __name__ == '__main__':
-    report = {'timestamp_utc': datetime.now(timezone.utc).isoformat(), 'environment': 'Local Windows Docker Desktop; API localhost:8000; real 30-second worker simulation; synthetic accounts only.', 'checks': RESULTS}
+    report = {'timestamp_utc': datetime.now(timezone.utc).isoformat(), 'environment': os.environ.get('TEST_ENVIRONMENT', 'Owned local Docker demo; real 30-second worker simulation; synthetic accounts only.'), 'checks': RESULTS}
     try:
         main()
         report['overall'] = 'PASS'

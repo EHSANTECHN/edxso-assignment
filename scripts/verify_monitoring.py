@@ -29,8 +29,17 @@ def passed(name):
     print("PASS: " + name, flush=True)
 
 def main():
-    code, health = http("http://127.0.0.1:3000", "/api/health")
-    assert code == 200 and health["database"] == "ok"
+    deadline = time.monotonic() + 90
+    while time.monotonic() < deadline:
+        try:
+            code, health = http("http://127.0.0.1:3000", "/api/health")
+            if code == 200 and health.get("database") == "ok":
+                break
+        except (OSError, ValueError, AssertionError):
+            pass
+        time.sleep(2)
+    else:
+        raise AssertionError("Grafana HTTP/database readiness did not pass within 90 seconds")
     passed("Grafana health and database")
     code, datasource = http("http://127.0.0.1:3000", "/api/datasources/uid/prometheus")
     assert code == 200 and datasource["url"] == "http://prometheus:9090"

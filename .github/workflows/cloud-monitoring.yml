@@ -9,13 +9,18 @@ concurrency:
 jobs:
   monitoring:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
+    env:
+      DOCKER_EXE: docker
+      TEST_ENVIRONMENT: Isolated GitHub Actions Linux runner; real 30-second simulated jobs
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
       - name: Create ephemeral cloud-only demo secrets
-        run: python3 scripts/initialize_cloud.py
+        run: |
+          python3 scripts/initialize_cloud.py
+          mkdir -p evidence work
       - name: Validate Compose and build isolated stack
         run: |
           docker compose config --quiet
@@ -23,6 +28,30 @@ jobs:
           docker compose up -d --no-build --wait --wait-timeout 180
       - name: Verify monitoring and complete synthetic journey
         run: python3 scripts/verify_monitoring.py
+      - name: Session and database privilege verification
+        run: python3 scripts/verify_sessions.py
+      - name: Worker registration recovery verification
+        run: docker compose exec -T worker python - < scripts/verify_worker_registration.py
+      - name: Ownership verification
+        run: docker compose exec -T api python - < scripts/verify_job_ownership.py
+      - name: Credit, idempotency and recovery regression
+        run: python3 scripts/verify_core.py
+      - name: Application security and local alert delivery
+        run: python3 scripts/verify_application_security.py
+      - name: Save JSON reports in the cloud job summary
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json,os
+          from pathlib import Path
+          with open(os.environ["GITHUB_STEP_SUMMARY"],"a",encoding="utf-8") as summary:
+              for path in sorted(Path("evidence").glob("*.json")):
+                  data=json.loads(path.read_text())
+                  summary.write("\n## "+path.name+"\n\n"+"```json\n"+json.dumps(data,indent=2)+"\n```\n")
+                  print("REPORT_BEGIN "+path.name)
+                  print(json.dumps(data))
+                  print("REPORT_END")
+          PY
       - name: Diagnostics on failure
         if: failure()
         run: |

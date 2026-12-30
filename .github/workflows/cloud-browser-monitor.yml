@@ -1,0 +1,43 @@
+name: Continuous browser monitor and incident drill
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: edxso-browser-monitor
+  cancel-in-progress: false
+jobs:
+  incident:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      DOCKER_EXE: docker
+      COMPOSE_FILE: compose.yaml:compose.browser.yaml
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Cloud-only setup
+        run: |
+          python3 scripts/initialize_cloud.py
+          mkdir -p evidence work
+      - name: Build real browser probe and start isolated stack
+        run: |
+          docker compose config --quiet
+          docker compose build api browser-probe
+          docker compose up -d --no-build --wait --wait-timeout 240
+      - name: Verify browser-derived monitoring
+        run: python3 scripts/verify_monitoring.py
+      - name: Measure localhost-URL incident and recovery
+        run: python3 scripts/verify_browser_incident.py
+      - name: Compact cloud reports
+        if: always()
+        run: python3 scripts/summarize_cloud.py
+      - name: Diagnostics on failure
+        if: failure()
+        run: |
+          docker compose ps -a
+          docker compose logs --tail 20 api edge exporter browser-probe prometheus alertmanager
+      - name: Stop isolated test stack
+        if: always()
+        run: docker compose down --remove-orphans

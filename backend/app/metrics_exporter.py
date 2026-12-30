@@ -66,6 +66,12 @@ def probe():
   time.sleep(max(5,60-(time.monotonic()-start)))
 class Collector:
  def collect(self):
+  if os.environ.get('BROWSER_PROBE_MODE') == 'true':
+   try:
+    raw=r.get('edxso:browser_probe:state')
+    if raw:state.update(json.loads(raw))
+    else:state.update(success=0,config=0,updated=0,maintenance=0)
+   except Exception:state.update(success=0,updated=0,maintenance=0)
   db_up=GaugeMetricFamily('edxso_database_up','Exporter database connectivity')
   try:
    with get_connection() as connection:
@@ -93,7 +99,7 @@ class Collector:
    redis_up.add_metric([],1)
   except Exception:redis_up.add_metric([],0)
   yield redis_up
-  for name,value in [('edxso_frontend_journey_success',state['success']),('edxso_frontend_config_valid',state['config']),('edxso_synthetic_maintenance',state['maintenance']),('edxso_frontend_probe_age_seconds',time.time()-state['updated'] if state['updated'] else 0),('edxso_frontend_journey_seconds',state['duration'])]:
+  for name,value in [('edxso_frontend_journey_success',state['success']),('edxso_frontend_config_valid',state['config']),('edxso_synthetic_maintenance',state['maintenance']),('edxso_frontend_probe_age_seconds',time.time()-state['updated'] if state['updated'] else 600),('edxso_frontend_journey_seconds',state['duration'])]:
    metric=GaugeMetricFamily(name,name.replace('_',' '));metric.add_metric([],value);yield metric
 registry=CollectorRegistry();registry.register(Collector())
 class Handler(BaseHTTPRequestHandler):
@@ -113,5 +119,5 @@ class Handler(BaseHTTPRequestHandler):
    except redis.RedisError:pass
   self.send_response(204);self.end_headers()
 if __name__=='__main__':
- threading.Thread(target=probe,daemon=True).start()
+ if os.environ.get('BROWSER_PROBE_MODE') != 'true':threading.Thread(target=probe,daemon=True).start()
  ThreadingHTTPServer(('0.0.0.0',9101),Handler).serve_forever()

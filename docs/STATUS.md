@@ -13,14 +13,21 @@
 - Optional continuous real-browser monitoring and timed incident: 66.9 seconds to firing, 104.73 seconds to restored success/resolved notification.
 - Cloud-only setup/helper, CI workflows, findings, diagrams, runbooks, AI disclosure and factual postmortem source.
 
-Use evidence/README.md and the actual run.json files for tested source revisions. Final PDF/diagram rendering and visual inspection are the remaining packaging check at this checkpoint.
+Use evidence/README.md and the actual run.json files for tested source revisions. The four-page PDF, architecture/security diagram previews and measured load chart were generated in successful cloud jobs and visually reviewed.
 
 ## Existing interactive Codespace
 
-The candidate's manual cloud success/failure/replay checks passed. GitHub's Codespaces management API returned HTTP 403 to the available connection. Repository changes therefore did not automatically update its running containers, and current browser forwarding was not remotely verified. The guarded Start-Cloud.sh handoff is documented for the authorized owner; no hidden remote-control workaround was used.
+The candidate's manual cloud success/failure/replay checks passed. The candidate subsequently applied the cloud helper, reported all monitoring verification checks passing, and supplied live Grafana dashboard, alert and recovery screenshots. At the latest recovery capture, frontend journey was 1, firing alerts 0 and completed jobs 190.
+
+Direct assistant terminal access remains unavailable: the Codespaces management API returned HTTP 403. Candidate-executed checks and supplied screenshots are distinguished from assistant-run isolated CI. Intermittent Grafana SQLite lock/startup/forwarding symptoms were observed during manual troubleshooting; a recovered health response/dashboard does not prove that every underlying reliability issue was permanently eliminated.
 
 ## Boundaries
 
-This is a private fictional assignment demo, not a production-ready or always-on free hosting service. No paid Render resources, payment method or paid runner was provisioned. Included GitHub quota remains finite. No laptop builds, package installs or report downloads were used during cloud verification.
+This is a public-source fictional assignment demo with private runtime ports, not a production-ready or always-on free hosting service. No paid Render resources, payment method or paid runner was provisioned. Included GitHub quota remains finite. No laptop builds, package installs or report downloads were used during cloud verification.
 
-Public repository publication, formal submission, candidate independent review and any production deployment remain outside the actions performed. Real-provider idempotency, a production compensation ledger, external paging, backup/restore rehearsal, enforced branch protection and broader third-party image coverage remain explicit production follow-ups.
+The candidate made the repository public for assessment. Formal submission, candidate independent review and any production deployment remain owner actions. Real-provider idempotency, a production compensation ledger, external paging, backup/restore rehearsal, enforced branch protection and broader third-party image coverage remain explicit production follow-ups.
+
+
+## Assessment limitations
+
+The gateway provides measured rate limits and request restrictions, but no interactive bot challenge or managed WAF. This portion of the brief is partial, not fully complete. Branch protection, external paging, all-service image scanning and production refund execution are likewise not claimed implemented. Existing before/after RLS, scraping and app-image reports support the findings register; the visual attack-surface diagram relates assets, threats, controls and evidence.

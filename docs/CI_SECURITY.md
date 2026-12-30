@@ -2,7 +2,7 @@
 
 Functional and quality GitHub Actions workflows run on relevant pull requests or manual dispatch. Separate incident/report workflows remain manual. These workflows use standard Ubuntu runners, contents:read permissions, a pinned checkout commit and disabled checkout credential persistence. They have 20/25-minute job limits, no scheduled keepalive, no paid larger runner, no uploaded artifacts and no configured build cache.
 
-Private-repository Actions consume included account quota. The account screenshot showed no valid payment method; no payment information or paid resource has been added. Included usage is finite and is not a claim of unlimited free computing.
+Earlier private-repository Actions consumed included account quota. The repository is now public for assessment; no paid runner or plan was added. The account screenshot showed no valid payment method; no payment information or paid resource has been added. Included usage is finite and is not a claim of unlimited free computing.
 
 ## Functional and recovery workflow
 

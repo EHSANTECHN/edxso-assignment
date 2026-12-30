@@ -4,17 +4,15 @@ A Python API, PostgreSQL credit ledger and separate Redis/RQ workers demonstrate
 
 ## Run in the browser without building on your laptop
 
-Use the existing GitHub Codespace for this private repository. Keep forwarded ports private. GitHub's included quota is finite; without a valid payment method GitHub blocks additional use after quota exhaustion. No Render services have been provisioned by this project.
+Use a GitHub Codespace for this public assignment repository. Keep forwarded ports private. GitHub's included quota is finite; without a valid payment method GitHub blocks additional use after quota exhaustion. No Render services have been provisioned by this project.
 
 In the **Codespaces cloud terminal**, not a laptop terminal:
 
 ~~~bash
-python3 scripts/initialize_cloud.py
-docker compose up -d --build --wait --wait-timeout 180
-docker compose ps -a
+bash scripts/Start-Cloud.sh browser
 ~~~
 
-The initializer creates new ignored cloud-only secrets, preserves existing values and sets permissions for non-root Compose services. It runs only in GitHub Codespaces or GitHub Actions. GitHub's default dev container is used; the earlier custom container configuration was removed after a recovery-mode failure.
+The helper enables the continuous real-browser monitoring overlay. For the smaller HTTP/configuration-only mode, run bash scripts/Start-Cloud.sh basic. The initializer creates new ignored cloud-only secrets, preserves existing values and sets permissions for non-root Compose services. It runs only in GitHub Codespaces or GitHub Actions. GitHub's default dev container is used; the earlier custom container configuration was removed after a recovery-mode failure.
 
 Open forwarded port **8080** for the app. Register a fictional account with a demo-only password. Local Windows accounts and database contents were not migrated to the Codespace.
 
@@ -59,3 +57,15 @@ The fault suite restarts Redis and kills a worker only in its isolated test stac
 See [operations](docs/OPERATIONS.md), [credit design](docs/CREDIT_DESIGN.md), [security boundaries](docs/SECURITY.md), [CI policy](docs/CI_SECURITY.md), [findings](docs/FINDINGS.md), [postmortem](docs/POSTMORTEM.md), [current status](docs/STATUS.md) and [AI disclosure](AI_USAGE.md).
 
 For an optional Windows local setup, scripts/Start.ps1 initializes secrets and starts Compose. It is not needed for browser-only Codespaces use.
+
+
+## Submission guide
+
+- [Four-page incident postmortem](output/pdf/postmortem.pdf)
+- [System architecture](output/architecture-preview.png) and [security / attack-surface map](output/attack-surface-preview.png)
+- [Live dashboard, alert firing and recovery evidence](evidence/README.md#candidate-captured-monitoring-evidence)
+- [Measured load comparison](docs/PERFORMANCE.md) and [chart](output/load-comparison.png)
+- [Security findings and before/after retests](docs/FINDINGS.md), [security method and boundaries](docs/SECURITY.md)
+- [Executed cloud test evidence](evidence/README.md), [operations and rollback](docs/OPERATIONS.md), [AI disclosure](AI_USAGE.md)
+
+The repository is public for assessment; runtime ports and secrets remain private. The candidate supplied live Codespaces health/dashboard and recovery evidence after applying the cloud helper. The assistant did not gain direct Codespace terminal access. A managed WAF/bot challenge is not implemented; the measured equivalent gateway controls and their limitations are documented rather than presented as full challenge coverage.

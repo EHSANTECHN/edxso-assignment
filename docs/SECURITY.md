@@ -38,7 +38,7 @@ Redis has no independent authentication in this private-network demo. A compromi
 
 ## Monitoring and release evidence
 
-The continuous exporter checks served API configuration and an authenticated HTTP generation journey. A separate automated real-Chrome test exercises the actual UI. The continuous probe is not a continuously executing browser; this distinction is retained in the status and postmortem.
+In the default basic mode, the exporter checks served API configuration and an authenticated HTTP generation journey. The optional compose.browser.yaml mode replaces these probe results with a continuous real Chromium UI journey. The cloud helper selects this browser mode by default; basic remains explicitly HTTP/configuration-only. A separate isolated real-Chrome suite also exercises the UI. See BROWSER_MONITOR.md for resource and retention limits.
 
 Seven alert rules cover frontend/probe health, worker loss, backlog/failure and authorization/request-volume anomalies. Alertmanager delivers only to an internal webhook audit receiver; there is no external paging integration.
 

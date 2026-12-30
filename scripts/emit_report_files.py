@@ -6,6 +6,7 @@ from pathlib import Path
 root=Path(__file__).resolve().parents[1]
 allowed=[root/"output/pdf/postmortem.pdf",root/"output/architecture.svg",root/"output/attack-surface.svg",root/"output/load-comparison.png",root/"output/load-comparison.svg"]
 allowed.extend(sorted((root/"output/pdf").glob("postmortem-page-*.png")))
+allowed.extend([root/"output/architecture-preview.png",root/"output/attack-surface-preview.png"])
 for path in allowed:
     if not path.is_file():
         continue

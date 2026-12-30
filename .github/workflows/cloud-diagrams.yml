@@ -1,0 +1,19 @@
+name: Cloud diagram visual check
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diagrams:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Render committed SVGs with cloud Chrome
+        run: |
+          google-chrome --headless --no-sandbox --disable-gpu --hide-scrollbars --screenshot=output/architecture-preview.png --window-size=1600,1000 "file://$GITHUB_WORKSPACE/output/architecture.svg"
+          google-chrome --headless --no-sandbox --disable-gpu --hide-scrollbars --screenshot=output/attack-surface-preview.png --window-size=1600,1000 "file://$GITHUB_WORKSPACE/output/attack-surface.svg"
+      - name: Emit small previews without artifact storage
+        run: python3 scripts/emit_report_files.py

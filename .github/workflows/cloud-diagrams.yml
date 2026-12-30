@@ -12,8 +12,6 @@ jobs:
         with:
           persist-credentials: false
       - name: Render committed SVGs with cloud Chrome
-        run: |
-          google-chrome --headless --no-sandbox --disable-gpu --hide-scrollbars --screenshot=output/architecture-preview.png --window-size=1600,1000 "file://$GITHUB_WORKSPACE/output/architecture.svg"
-          google-chrome --headless --no-sandbox --disable-gpu --hide-scrollbars --screenshot=output/attack-surface-preview.png --window-size=1600,1000 "file://$GITHUB_WORKSPACE/output/attack-surface.svg"
+        run: python3 scripts/render_diagram_previews.py
       - name: Emit small previews without artifact storage
         run: python3 scripts/emit_report_files.py

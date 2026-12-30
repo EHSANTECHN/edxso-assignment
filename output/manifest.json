@@ -1,6 +1,6 @@
 {
   "source_run": "https://github.com/EHSANTECHN/edxso-assignment/actions/runs/52774597587",
-  "result": "Generated and programmatically verified; visual review pending",
+  "result": "Generated, programmatically verified and visually reviewed",
   "files": [
     {
       "path": "output/pdf/postmortem.pdf",
@@ -46,6 +46,18 @@
       "path": "output/pdf/postmortem-page-4.png",
       "bytes": 68479,
       "sha256": "faa9f889d78f68060c878ba5ad1492e9fce9a1a63140ab0a50f1376ff3aef915"
+    },
+    {
+      "path": "output/architecture-preview.png",
+      "bytes": 76023,
+      "sha256": "507e8d69c2b6d0017087d0aa476058d875c3bb20c70fd25a197e82dd6990494c"
+    },
+    {
+      "path": "output/attack-surface-preview.png",
+      "bytes": 84751,
+      "sha256": "048708fd613cd6509f8175c5c0eb7c619d8b3f5aba7b823e944da4be04e974f2"
     }
-  ]
+  ],
+  "visual_review": "Four PDF page previews, system/security diagram previews and measured load chart reviewed; no clipping or illegible labels observed.",
+  "integrity_rechecked_utc": "2026-12-30T20:14:19.960900+00:00"
 }
